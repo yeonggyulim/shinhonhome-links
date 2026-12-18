@@ -5,38 +5,111 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>신혼홈템 상품 링크</title>
 <style>
+  *{box-sizing:border-box}
   body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0;background:#fffaf3;color:#222}
-  main{max-width:640px;margin:0 auto;padding:28px 18px 48px}
-  h1{font-size:24px;margin:0 0 8px}
-  .disclosure{font-size:13px;color:#666;line-height:1.5;margin:0 0 18px}
-  .guide{text-align:center;font-weight:600;margin:18px 0 12px}
-  input{width:100%;box-sizing:border-box;padding:14px 16px;border:1px solid #e5d9c8;border-radius:12px;font-size:16px;background:#fff}
+  main{max-width:640px;margin:0 auto;padding:24px 18px 48px}
+  .disclosure{font-size:13px;color:#666;line-height:1.55;background:#f3ede3;border-radius:12px;padding:12px 14px;margin:0 0 20px}
+  .profile{text-align:center;margin:8px 0 4px}
+  .avatar{width:84px;height:84px;border-radius:50%;margin:0 auto 10px;background:linear-gradient(135deg,#ffe3c2,#ffc9a3);display:flex;align-items:center;justify-content:center;font-size:38px}
+  h1{font-size:24px;margin:0 0 6px}
+  .sub{color:#777;font-size:14px;margin:0}
+  .guide{text-align:center;font-weight:700;margin:20px 0 12px}
+  .featured{display:none;margin:0 0 18px}
+  .featured a{display:block;background:#fff;border:2px solid #222;border-radius:18px;padding:20px;text-decoration:none;color:#222;box-shadow:0 6px 20px rgba(0,0,0,.07)}
+  .badge{display:inline-block;background:#222;color:#fff;font-weight:700;font-size:14px;padding:6px 12px;border-radius:999px;margin-bottom:12px}
+  .featured .name{font-size:23px;font-weight:800;line-height:1.35;margin:0 0 8px}
+  .featured .cta{color:#e05a00;font-weight:700;font-size:16px;margin:0}
+  .search{display:flex;gap:8px}
+  input{flex:1;min-width:0;padding:14px 16px;border:1px solid #e5d9c8;border-radius:12px;font-size:16px;background:#fff}
   ul{list-style:none;padding:0;margin:16px 0 0}
   li{margin:10px 0}
-  a{display:block;padding:16px;border:1px solid #eadfcd;border-radius:14px;background:#fff;color:#222;text-decoration:none;font-size:17px}
-  a:active{background:#fff3df}
+  li a{display:block;padding:16px;border:1px solid #eadfcd;border-radius:14px;background:#fff;color:#222;text-decoration:none;font-size:17px}
+  li a:active{background:#fff3df}
+  li.hit a{border-color:#222;font-weight:700}
   .empty{display:none;text-align:center;color:#777;padding:24px 0}
 </style>
 </head>
 <body>
 <main>
-  <h1>신혼홈템</h1>
   <p class="disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+  <div class="profile">
+    <div class="avatar" aria-hidden="true">🏠</div>
+    <h1>신혼홈템</h1>
+    <p class="sub">신혼집에 진짜 필요한 살림템만 골라요</p>
+  </div>
   <p class="guide">👆상품번호나 상품명으로 검색해주세요👆</p>
-  <input id="q" type="search" placeholder="예: 2 또는 가습기" aria-label="상품 검색">
-  <ul id="list">
-    <li data-search="2 02 2번 에어보나 대용량 가습기 4l"><a href="https://link.coupang.com/a/jAtAajpJIG">2. 에어보나 대용량 가습기 4L</a></li>
-    <li data-search="1 01 1번 화이트톤 식탁 정리함"><a href="https://link.coupang.com/a/jyUi61Pv5w">1. 화이트톤 식탁 정리함</a></li>
-  </ul>
+
+  <section class="featured" id="featured" aria-live="polite"></section>
+
+  <div class="search">
+    <input id="q" type="search" placeholder="인플루언서의 상품을 검색해 보세요" aria-label="상품 검색">
+  </div>
+  <ul id="list"></ul>
   <p class="empty" id="empty">찾는 상품이 없어요.</p>
 </main>
 <script>
-  const q=document.getElementById('q'), items=[...document.querySelectorAll('#list li')], empty=document.getElementById('empty');
-  q.addEventListener('input',()=>{
-    const v=q.value.trim().toLowerCase(); let shown=0;
-    items.forEach(li=>{const ok=!v||li.dataset.search.toLowerCase().includes(v)||li.textContent.toLowerCase().includes(v); li.style.display=ok?'':'none'; if(ok)shown++;});
+  // 상품 추가 규칙: 새 상품은 번호를 1씩 올려 배열 맨 위에 추가하세요.
+  // DM 링크는 https://shinhonhome.netlify.app/?item=번호 형식으로 보내면
+  // 해당 상품이 맨 위 '바로 이 상품' 카드로 크게 표시됩니다.
+  const PRODUCTS = [
+    {no:2, name:"에어보나 대용량 가습기 4L", keywords:"에어보나 가습기 대용량 4l 침실 겨울", url:"https://link.coupang.com/a/jAtAajpJIG"},
+    {no:1, name:"화이트톤 식탁 정리함", keywords:"화이트톤 식탁 정리함 수납", url:"https://link.coupang.com/a/jyUi61Pv5w"}
+  ];
+
+  const list=document.getElementById('list');
+  const q=document.getElementById('q');
+  const empty=document.getElementById('empty');
+  const featured=document.getElementById('featured');
+
+  function norm(s){return (s||'').toString().trim().toLowerCase().replace(/\s+/g,'');}
+  function parseNo(s){
+    const m=norm(s).match(/^0*(\d+)번?$/);
+    return m?parseInt(m[1],10):null;
+  }
+  function findProduct(raw){
+    if(!raw) return null;
+    const no=parseNo(raw);
+    if(no!==null) return PRODUCTS.find(p=>p.no===no)||null;
+    const v=norm(raw);
+    return PRODUCTS.find(p=>norm(p.name).includes(v)||norm(p.keywords).includes(v))||null;
+  }
+  function render(filter){
+    const v=norm(filter);
+    let shown=0;
+    list.innerHTML='';
+    PRODUCTS.forEach(p=>{
+      const hay=norm(p.no+' '+p.name+' '+p.keywords);
+      const no=parseNo(filter);
+      const ok=!v || (no!==null ? p.no===no : hay.includes(v));
+      if(!ok) return;
+      shown++;
+      const li=document.createElement('li');
+      if(featuredProduct && p.no===featuredProduct.no) li.className='hit';
+      const a=document.createElement('a');
+      a.href=p.url; a.rel='noopener';
+      a.textContent=p.no+'. '+p.name;
+      li.appendChild(a); list.appendChild(li);
+    });
     empty.style.display=shown?'none':'block';
-  });
+  }
+
+  const params=new URLSearchParams(location.search);
+  const queryValue=params.get('item')||params.get('q')||params.get('name')||params.get('no')||params.get('id')||'';
+  const featuredProduct=findProduct(queryValue);
+
+  if(featuredProduct){
+    featured.style.display='block';
+    const a=document.createElement('a');
+    a.href=featuredProduct.url; a.rel='noopener';
+    a.innerHTML='<span class="badge">바로 이 상품 👀</span>'+
+      '<p class="name"></p><p class="cta">👉 릴스 속 제품 확인하기</p>';
+    a.querySelector('.name').textContent=featuredProduct.no+'. '+featuredProduct.name;
+    featured.appendChild(a);
+    document.title=featuredProduct.no+'. '+featuredProduct.name+' | 신혼홈템';
+  }
+
+  render('');
+  q.addEventListener('input',()=>render(q.value));
 </script>
 </body>
 </html>
