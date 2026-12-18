@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>신혼홈템 상품 링크</title>
+<style>
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0;background:#fffaf3;color:#222}
+  main{max-width:640px;margin:0 auto;padding:28px 18px 48px}
+  h1{font-size:24px;margin:0 0 8px}
+  .disclosure{font-size:13px;color:#666;line-height:1.5;margin:0 0 18px}
+  .guide{text-align:center;font-weight:600;margin:18px 0 12px}
+  input{width:100%;box-sizing:border-box;padding:14px 16px;border:1px solid #e5d9c8;border-radius:12px;font-size:16px;background:#fff}
+  ul{list-style:none;padding:0;margin:16px 0 0}
+  li{margin:10px 0}
+  a{display:block;padding:16px;border:1px solid #eadfcd;border-radius:14px;background:#fff;color:#222;text-decoration:none;font-size:17px}
+  a:active{background:#fff3df}
+  .empty{display:none;text-align:center;color:#777;padding:24px 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>신혼홈템</h1>
+  <p class="disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+  <p class="guide">👆상품번호나 상품명으로 검색해주세요👆</p>
+  <input id="q" type="search" placeholder="예: 2 또는 가습기" aria-label="상품 검색">
+  <ul id="list">
+    <li data-search="2 02 2번 에어보나 대용량 가습기 4l"><a href="https://link.coupang.com/a/jAtAajpJIG">2. 에어보나 대용량 가습기 4L</a></li>
+    <li data-search="1 01 1번 화이트톤 식탁 정리함"><a href="https://link.coupang.com/a/jyUi61Pv5w">1. 화이트톤 식탁 정리함</a></li>
+  </ul>
+  <p class="empty" id="empty">찾는 상품이 없어요.</p>
+</main>
+<script>
+  const q=document.getElementById('q'), items=[...document.querySelectorAll('#list li')], empty=document.getElementById('empty');
+  q.addEventListener('input',()=>{
+    const v=q.value.trim().toLowerCase(); let shown=0;
+    items.forEach(li=>{const ok=!v||li.dataset.search.toLowerCase().includes(v)||li.textContent.toLowerCase().includes(v); li.style.display=ok?'':'none'; if(ok)shown++;});
+    empty.style.display=shown?'none':'block';
+  });
+</script>
+</body>
+</html>
